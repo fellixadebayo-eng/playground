@@ -1,0 +1,8 @@
+{
+  "name": "Fellix's Playground",
+  "description": "Kumpulan game dan alat bantu digital minimalis untuk menemani momen berkumpul dan nongkrong nyata bersama teman.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

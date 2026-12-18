@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id" class="dark scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fellix's Playground</title>
+    <meta
+      name="description"
+      content="Daftar game dan alat bantu meja untuk dimainkan bersama teman."
+    />
+    <meta property="og:title" content="Fellix's Playground" />
+    <meta
+      property="og:description"
+      content="Daftar game dan alat bantu meja untuk dimainkan bersama teman."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Playfair Display (Serif) & Plus Jakarta Sans (Sans-Serif) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Sinkronkan tema dg_theme sebelum render (default: dark jika belum tersimpan) -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dg_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+            if (!saved) {
+              localStorage.setItem('dg_theme', 'dark');
+            }
+          }
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-[#faf9f6] text-[#141413] dark:bg-[#0d0d0c] dark:text-[#f4f3ee] antialiased transition-colors duration-200 selection:bg-[#3b82f6]/20 selection:text-[#1d4ed8] dark:selection:text-[#60a5fa]">
+    <!-- Shared Navbar Eksternal -->
+    <div id="shared-navbar"></div>
+    <script src="https://fellixadebayo-eng.github.io/Portofolio/shared-navbar.js"></script>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
