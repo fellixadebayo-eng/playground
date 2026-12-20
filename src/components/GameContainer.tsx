@@ -5,6 +5,7 @@ import { GameRulesSection } from './GameRulesSection';
 import { DiceGame } from './games/DiceGame';
 import { ScoreCounterGame } from './games/ScoreCounterGame';
 import { SpinningWheelGame } from './games/SpinningWheelGame';
+import { UndercoverGame } from './games/UndercoverGame';
 import { WerewolfGame } from './games/WerewolfGame';
 
 interface GameContainerProps {
@@ -29,6 +30,8 @@ function renderGameContent(game: GameItem) {
       return <ScoreCounterGame />;
     case 'segera-hadir-satu':
       return <WerewolfGame />;
+    case 'undercover':
+      return <UndercoverGame />;
 
     // // ... Tambahkan case game baru di sini ...
     // case 'nama-game-baru':

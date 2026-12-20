@@ -1,4 +1,4 @@
-import { Dices, Disc, Hash, Moon, Plus, Puzzle } from 'lucide-react';
+import { Dices, Disc, EyeOff, Hash, Moon, Plus, Puzzle } from 'lucide-react';
 import { GameIconKey } from '../data/games';
 
 interface GameIconProps {
@@ -16,6 +16,8 @@ export function GameIcon({ name, className = 'w-5 h-5' }: GameIconProps) {
       return <Hash className={className} strokeWidth={1.75} aria-hidden="true" />;
     case 'werewolf':
       return <Moon className={className} strokeWidth={1.75} aria-hidden="true" />;
+    case 'undercover':
+      return <EyeOff className={className} strokeWidth={1.75} aria-hidden="true" />;
     case 'puzzle':
       return <Puzzle className={className} strokeWidth={1.75} aria-hidden="true" />;
     case 'plus':

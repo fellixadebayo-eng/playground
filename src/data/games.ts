@@ -11,7 +11,14 @@
 // ============================================================================
 
 export type GameStatus = 'ready' | 'coming-soon';
-export type GameIconKey = 'wheel' | 'dice' | 'counter' | 'werewolf' | 'puzzle' | 'plus';
+export type GameIconKey =
+  | 'wheel'
+  | 'dice'
+  | 'counter'
+  | 'werewolf'
+  | 'undercover'
+  | 'puzzle'
+  | 'plus';
 
 export interface GameItem {
   /** ID unik yang digunakan untuk routing sederhana (#game/<id>), mapping komponen, dan penyimpanan Cara Main */
@@ -75,7 +82,18 @@ export const GAMES_LIST: GameItem[] = [
     category: 'Deduksi Sosial',
     status: 'ready',
     defaultRules:
-      '- Buat room (Online P2P atau Simulasi Lokal) dan atur komposisi 5 peran (Werewolf, Guardian, Seer, Hunter, Villager).\n  - Minimal 4 pemain dan setidaknya 1 Werewolf untuk memulai.\n  - Atur durasi Fase Malam serta pilih Voting Siang bertimer (Timed) atau bebas (Untimed).\n- Tahap Pembagian Peran:\n  - Tahan tombol Tahan untuk Lihat Peran agar tidak terintip teman di sebelah.\n- Fase Malam (Serentak):\n  - Werewolf berkoordinasi di chat khusus untuk memilih target atau memilih No-Kill (jika seri otomatis Tie-Skip).\n  - Guardian melindungi 1 pemain, dan Seer menerawang 1 pemain secara rahasia.\n- Fase Siang, Hunter Revenge, & Kondisi Menang:\n  - Jika Hunter gugur (malam/siang), Hunter menembak 1 pemain lain sebelum lanjut.\n  - Warga menang jika seluruh Werewolf tereliminasi; Werewolf menang jika jumlahnya >= warga tersisa.',
+      '- Buat room (Online P2P atau Simulasi Lokal) dan atur komposisi 5 peran (Werewolf, Guardian, Seer, Hunter, Villager).\n  - Minimal 3 pemain (jika di bawah 5 pemain, otomatis 1 Werewolf dan 1 Seer).\n  - Atur durasi Fase Malam serta pilih Voting Siang bertimer (Timed) atau bebas (Untimed).\n- Tahap Pembagian Peran:\n  - Tahan tombol Tahan untuk Lihat Peran agar tidak terintip teman di sebelah.\n- Fase Malam (Serentak):\n  - Werewolf berkoordinasi di chat khusus untuk memilih target atau memilih No-Kill (jika seri otomatis Tie-Skip).\n  - Guardian melindungi 1 pemain, dan Seer menerawang 1 pemain secara rahasia.\n- Fase Siang, Hunter Revenge, & Kondisi Menang:\n  - Jika Hunter gugur (malam/siang), Hunter menembak 1 pemain lain sebelum lanjut.\n  - Warga menang jika seluruh Werewolf tereliminasi; Werewolf menang jika jumlahnya >= warga tersisa.',
+  },
+  {
+    id: 'undercover',
+    order: '05',
+    icon: 'undercover',
+    title: 'Undercover',
+    description: 'Tebak siapa pemegang kata berbeda atau Mr. White tanpa batas waktu.',
+    category: 'Deduksi Kata',
+    status: 'ready',
+    defaultRules:
+      '- Buat room lewat Kode Room (Online P2P via PeerJS atau Simulasi Lokal) dengan minimal 3 pemain.\n  - Pilih filter kategori dan level kata (diambil dari Google Sheets atau cache offline).\n  - Peran Mr. White otomatis terbuka jika total pemain minimal 6 orang (3–5 pemain terkunci di 0).\n  - Jumlah Undercover + Mr. White wajib lebih kecil dari jumlah Civilian.\n- Kata Rahasia & Diskusi (Tanpa Timer):\n  - Tahan atau ketuk tombol di HP masing-masing untuk melihat kata rahasia sendiri.\n  - Civilian dan Undercover hanya melihat katanya saja tanpa label peran.\n  - Mr. White tidak mendapat kata dan dijamin tidak mendapat urutan bicara pertama.\n- Voting & Tebakan Mr. White:\n  - Semua pemain hidup memilih 1 pemain secara rahasia (status sudah/belum memilih terlihat real-time).\n  - Jika seri, tidak ada yang tereliminasi dan kembali ke diskusi.\n  - Jika Mr. White tereliminasi, ia mendapat 1 kesempatan menebak kata Civilian untuk langsung menang.\n- Kondisi Menang:\n  - Civilian menang jika semua Undercover dan Mr. White tereliminasi.\n  - Undercover / Mr. White menang jika jumlah mereka >= jumlah Civilian tersisa, atau tebakan Mr. White benar.',
   },
 
   // // ... TAMBAHKAN GAME BARU DI SINI ...
