@@ -1,7 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, IndentDecrease, IndentIncrease, List, Pencil, X } from 'lucide-react';
+import { Check, IndentDecrease, IndentIncrease, List, Lock, Pencil, X } from 'lucide-react';
 import { GameItem } from '../data/games';
-import { fetchGameRules, saveGameRules } from '../services/appsScriptRules';
+import {
+  fetchGameRules,
+  hasAdminSession,
+  lockAdminSession,
+  saveGameRules,
+  verifyAdminSession,
+} from '../services/appsScriptRules';
 import { BulletNode, parseRulesText } from '../utils/parseRulesText';
 
 interface GameRulesSectionProps {
@@ -39,13 +45,22 @@ export function GameRulesSection({ game }: GameRulesSectionProps) {
   const [isEditing, setIsEditing] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState<boolean>(() => hasAdminSession());
+  const [showUnlockForm, setShowUnlockForm] = useState<boolean>(false);
+  const [adminKeyInput, setAdminKeyInput] = useState<string>('');
+  const [isVerifying, setIsVerifying] = useState<boolean>(false);
+  const [authError, setAuthError] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
     let active = true;
     setIsLoading(true);
     setIsEditing(false);
+    setShowUnlockForm(false);
+    setAdminKeyInput('');
+    setAuthError(null);
     setFeedback(null);
+    setIsAdminUnlocked(hasAdminSession());
 
     fetchGameRules(game.id, game.defaultRules).then((result) => {
       if (!active) return;
@@ -162,21 +177,57 @@ export function GameRulesSection({ game }: GameRulesSectionProps) {
     }
   };
 
+  const handleUnlockSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsVerifying(true);
+    setAuthError(null);
+
+    const result = await verifyAdminSession(adminKeyInput);
+    setIsVerifying(false);
+
+    if (!result.ok) {
+      setAuthError(result.error || 'Kunci admin tidak valid.');
+      return;
+    }
+
+    setAdminKeyInput('');
+    setShowUnlockForm(false);
+    setIsAdminUnlocked(true);
+    setFeedback(null);
+  };
+
+  const handleLock = () => {
+    lockAdminSession();
+    setIsAdminUnlocked(false);
+    setIsEditing(false);
+    setShowUnlockForm(false);
+    setAdminKeyInput('');
+    setAuthError(null);
+    setFeedback(null);
+  };
+
   const handleSave = async () => {
     setIsSaving(true);
     setFeedback(null);
     const result = await saveGameRules(game.id, draftText);
-    setRulesText(draftText);
     setIsSaving(false);
-    setIsEditing(false);
 
-    if (result.ok && result.source === 'apps-script') {
+    if (result.ok) {
+      setRulesText(draftText);
+      setIsEditing(false);
       setFeedback('Cara main tersimpan ke Google Apps Script.');
-    } else if (result.ok) {
-      setFeedback('Cara main tersimpan lokal. Hubungkan URL Apps Script untuk sinkronisasi cloud.');
-    } else {
-      setFeedback(`Tersimpan lokal (Apps Script gagal dihubungi: ${result.error}).`);
+      return;
     }
+
+    if (result.code === 'unauthorized' || result.code === 'not_configured') {
+      setIsAdminUnlocked(false);
+      setIsEditing(false);
+      setShowUnlockForm(true);
+      setAuthError(result.error || 'Sesi admin berakhir. Silakan masuk kembali.');
+      return;
+    }
+
+    setFeedback(`Gagal menyimpan ke server: ${result.error}`);
   };
 
   const parsedBlocks = parseRulesText(rulesText);
@@ -188,21 +239,96 @@ export function GameRulesSection({ game }: GameRulesSectionProps) {
           Cara Main
         </h2>
 
-        {!isEditing && (
+        {!isEditing && isAdminUnlocked && (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setDraftText(rulesText);
+                setFeedback(null);
+                setIsEditing(true);
+              }}
+              className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-white dark:bg-[#161614] text-xs font-medium text-[#141413] dark:text-[#f4f3ee] hover:border-[#a8a29e] dark:hover:border-[#57534e] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:focus-visible:ring-[#60a5fa]"
+            >
+              <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>{rulesText.trim() ? 'Edit Cara Main' : 'Tambah Cara Main'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLock}
+              aria-label="Kunci mode admin"
+              title="Kunci mode admin"
+              className="min-h-[40px] px-3 py-2 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-white dark:bg-[#161614] text-xs font-medium text-[#78716c] dark:text-[#a8a29e] hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:border-[#a8a29e] dark:hover:border-[#57534e] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:focus-visible:ring-[#60a5fa]"
+            >
+              <Lock className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Kunci</span>
+            </button>
+          </div>
+        )}
+
+        {!isEditing && !isAdminUnlocked && !showUnlockForm && (
           <button
             type="button"
             onClick={() => {
-              setDraftText(rulesText);
-              setFeedback(null);
-              setIsEditing(true);
+              setAuthError(null);
+              setAdminKeyInput('');
+              setShowUnlockForm(true);
             }}
-            className="min-h-[40px] px-3.5 py-2 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-white dark:bg-[#161614] text-xs font-medium text-[#141413] dark:text-[#f4f3ee] hover:border-[#a8a29e] dark:hover:border-[#57534e] transition-colors inline-flex items-center gap-1.5 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:focus-visible:ring-[#60a5fa]"
+            aria-label="Masuk mode admin"
+            title="Mode admin"
+            className="w-9 h-9 rounded-lg text-[#a8a29e] dark:text-[#57534e] hover:text-[#141413] dark:hover:text-[#f4f3ee] hover:bg-[#f3f1ec] dark:hover:bg-[#1e1e1b] transition-colors inline-flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1d4ed8] dark:focus-visible:ring-[#60a5fa]"
           >
-            <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
-            <span>{rulesText.trim() ? 'Edit Cara Main' : 'Tambah Cara Main'}</span>
+            <Lock className="w-4 h-4" strokeWidth={1.75} />
           </button>
         )}
       </div>
+
+      {showUnlockForm && !isAdminUnlocked && (
+        <form
+          onSubmit={handleUnlockSubmit}
+          className="mb-5 rounded-xl border border-[#e5e2dc] dark:border-[#2a2a26] bg-white dark:bg-[#161614] p-4 max-w-md"
+        >
+          <label
+            htmlFor={`admin-key-${game.id}`}
+            className="block text-xs font-medium text-[#141413] dark:text-[#f4f3ee] mb-2"
+          >
+            Kunci Admin (hanya pemilik)
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id={`admin-key-${game.id}`}
+              type="password"
+              autoComplete="current-password"
+              value={adminKeyInput}
+              onChange={(e) => setAdminKeyInput(e.target.value)}
+              placeholder="Masukkan kunci admin..."
+              className="flex-1 min-w-0 min-h-[40px] rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] bg-[#faf9f6] dark:bg-[#0d0d0c] px-3 text-sm text-[#141413] dark:text-[#f4f3ee] placeholder:text-[#78716c] focus:outline-none focus:ring-2 focus:ring-[#1d4ed8] dark:focus:ring-[#60a5fa]"
+            />
+            <button
+              type="submit"
+              disabled={isVerifying || !adminKeyInput.trim()}
+              className="min-h-[40px] px-4 rounded-lg bg-[#141413] text-[#faf9f6] dark:bg-[#f4f3ee] dark:text-[#0d0d0c] text-xs font-medium hover:opacity-90 disabled:opacity-50 transition-opacity whitespace-nowrap"
+            >
+              {isVerifying ? 'Cek...' : 'Buka'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShowUnlockForm(false);
+                setAdminKeyInput('');
+                setAuthError(null);
+              }}
+              aria-label="Tutup form admin"
+              className="min-h-[40px] w-10 rounded-lg border border-[#e5e2dc] dark:border-[#2a2a26] text-[#78716c] dark:text-[#a8a29e] hover:bg-[#f3f1ec] dark:hover:bg-[#1e1e1b] transition-colors inline-flex items-center justify-center shrink-0"
+            >
+              <X className="w-4 h-4" strokeWidth={1.75} />
+            </button>
+          </div>
+          {authError && (
+            <p className="mt-2 text-xs text-red-600 dark:text-red-400">{authError}</p>
+          )}
+        </form>
+      )}
 
       {feedback && !isEditing && (
         <p className="mb-4 text-xs text-[#57534e] dark:text-[#a8a29e]">{feedback}</p>
@@ -288,7 +414,9 @@ export function GameRulesSection({ game }: GameRulesSectionProps) {
         </div>
       ) : parsedBlocks.length === 0 ? (
         <p className="text-sm text-[#78716c] dark:text-[#a8a29e]">
-          Belum ada panduan cara main. Klik &ldquo;Tambah Cara Main&rdquo; untuk menulis aturan permainan.
+          {isAdminUnlocked
+            ? 'Belum ada panduan cara main. Klik "Tambah Cara Main" untuk menulis aturan permainan.'
+            : 'Belum ada panduan cara main.'}
         </p>
       ) : (
         <div className="space-y-3 max-w-3xl">
