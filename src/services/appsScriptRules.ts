@@ -6,7 +6,7 @@
 // di bawah ini.
 // ============================================================================
 
-const DEFAULT_APPS_SCRIPT_URL = '';
+const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxcvvc54z5qiAfNP6TLDhRORtBU8eqcbo8Z8M_nwvvNdRWZ9eOMx25LMxx8DS4hjPYH/exec';
 
 const LOCAL_CACHE_PREFIX = 'fellix_rules_cache_v1_';
 
